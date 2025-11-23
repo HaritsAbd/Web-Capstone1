@@ -1,0 +1,599 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistem Kehadiran & Rapor Santri</title>
+    <meta name="description" content="Aplikasi Web Daftar Kehadiran & Rapor Santri dengan Multi-Role Authentication">
+    <link rel="icon" href="https://public-frontend-cos.metadl.com/mgx/img/favicon.png" type="image/png">
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+</head>
+<body>
+    <!-- Loading Screen -->
+    <div id="loading-screen" class="loading-screen">
+        <div class="loading-content">
+            <div class="spinner"></div>
+            <p>Memuat aplikasi...</p>
+        </div>
+    </div>
+
+    <!-- Login Form -->
+    <div id="login-form" class="login-container hidden">
+        <div class="login-wrapper">
+            <!-- Header -->
+            <div class="login-header">
+                <div class="logo-container">
+                    <i class="fas fa-graduation-cap"></i>
+                </div>
+                <h1>Sistem Kehadiran Santri</h1>
+                <p>Kelola kehadiran dan rapor santri dengan mudah</p>
+            </div>
+
+            <!-- Login Card -->
+            <div class="login-card">
+                <div class="card-header">
+                    <h2>Masuk ke Sistem</h2>
+                    <p>Silakan masukkan kredensial Anda untuk melanjutkan</p>
+                </div>
+                <div class="card-content">
+                    <form id="loginForm">
+                        <div class="form-group">
+                            <label for="username">Username</label>
+                            <div class="input-group">
+                                <i class="fas fa-user"></i>
+                                <input type="text" id="username" placeholder="Masukkan username Anda" required>
+                            </div>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="password">Password</label>
+                            <div class="input-group">
+                                <i class="fas fa-lock"></i>
+                                <input type="password" id="password" placeholder="Masukkan password Anda" required>
+                            </div>
+                        </div>
+
+                        <div id="error-message" class="error-message hidden"></div>
+
+                        <button type="submit" class="login-btn" id="loginBtn">
+                            <span class="btn-text">Masuk ke Sistem</span>
+                            <span class="btn-loading hidden">
+                                <i class="fas fa-spinner fa-spin"></i>
+                                Memproses...
+                            </span>
+                        </button>
+                    </form>
+
+                    <!-- Info Section -->
+                    <div class="info-section">
+                        <h3>Informasi Sistem:</h3>
+                        <div class="info-list">
+                            <p><span>Admin:</span> Kelola asatidz dan santri</p>
+                            <p><span>Asatidz:</span> Input kehadiran dan rapor</p>
+                            <p><span>Wali Santri:</span> Lihat progress anak</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Footer -->
+            <div class="login-footer">
+                <p>© 2025 Sistem Kehadiran Santri.</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Admin Dashboard -->
+    <div id="admin-dashboard" class="dashboard hidden">
+        <header class="dashboard-header">
+            <div class="header-content">
+                <div class="header-left">
+                    <div class="logo">
+                        <i class="fas fa-graduation-cap"></i>
+                    </div>
+                    <div class="header-info">
+                        <h1>Dashboard Admin</h1>
+                        <p>Kelola sistem kehadiran santri</p>
+                    </div>
+                </div>
+                <div class="header-right">
+                    <button class="profile-btn" onclick="openProfileDialog()">
+                        <i class="fas fa-user"></i>
+                        Profil
+                    </button>
+                    <button class="logout-btn" onclick="handleLogout()">
+                        <i class="fas fa-sign-out-alt"></i>
+                        Keluar
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <div class="dashboard-content">
+            <!-- Navigation Tabs -->
+            <div class="nav-tabs">
+                <button class="tab-btn active" onclick="showAdminTab('dashboard')">Dashboard</button>
+                <button class="tab-btn" onclick="showAdminTab('teachers')">Kelola Asatidz</button>
+                <button class="tab-btn" onclick="showAdminTab('students')">Kelola Santri</button>
+            </div>
+
+            <!-- Dashboard Tab -->
+            <div id="admin-dashboard-tab" class="tab-content active">
+                <div class="stats-grid">
+                    <div class="stat-card primary">
+                        <div class="stat-header">
+                            <span>Total Asatidz</span>
+                            <i class="fas fa-users"></i>
+                        </div>
+                        <div class="stat-number" id="total-teachers">0</div>
+                        <p>Asatidz aktif dalam sistem</p>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-header">
+                            <span>Total Santri</span>
+                            <i class="fas fa-graduation-cap"></i>
+                        </div>
+                        <div class="stat-number" id="total-students">0</div>
+                        <p>Santri terdaftar</p>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-header">
+                            <span>Total Pengguna</span>
+                            <i class="fas fa-user-check"></i>
+                        </div>
+                        <div class="stat-number" id="total-users">0</div>
+                        <p>Akun pengguna aktif</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Teachers Tab -->
+            <div id="admin-teachers-tab" class="tab-content">
+                <div class="section-header">
+                    <div>
+                        <h2>Kelola Data Asatidz</h2>
+                        <p>Tambah, edit, dan hapus data asatidz</p>
+                    </div>
+                    <button class="primary-btn" onclick="openAddTeacherDialog()">
+                        <i class="fas fa-plus"></i>
+                        Tambah Asatidz
+                    </button>
+                </div>
+                <div class="table-container">
+                    <table id="teachers-table">
+                        <thead>
+                            <tr>
+                                <th>Nama Asatidz</th>
+                                <th>Username</th>
+                                <th>Status</th>
+                                <th>Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Students Tab -->
+            <div id="admin-students-tab" class="tab-content">
+                <div class="section-header">
+                    <div>
+                        <h2>Kelola Data Santri</h2>
+                        <p>Tambah, edit, dan hapus data santri</p>
+                    </div>
+                    <button class="primary-btn" onclick="openAddStudentDialog()">
+                        <i class="fas fa-plus"></i>
+                        Tambah Santri
+                    </button>
+                </div>
+                <div class="table-container">
+                    <table id="students-table">
+                        <thead>
+                            <tr>
+                                <th>Nama Santri</th>
+                                <th>Asatidz Pembimbing</th>
+                                <th>Wali Santri</th>
+                                <th>Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Teacher Dashboard -->
+    <div id="teacher-dashboard" class="dashboard hidden">
+        <header class="dashboard-header">
+            <div class="header-content">
+                <div class="header-left">
+                    <div class="logo">
+                        <i class="fas fa-book-open"></i>
+                    </div>
+                    <div class="header-info">
+                        <h1>Dashboard Asatidz</h1>
+                        <p id="teacher-welcome">Selamat datang</p>
+                    </div>
+                </div>
+                <div class="header-right">
+                    <button class="profile-btn" onclick="openProfileDialog()">
+                        <i class="fas fa-user"></i>
+                        Profil
+                    </button>
+                    <button class="logout-btn" onclick="handleLogout()">
+                        <i class="fas fa-sign-out-alt"></i>
+                        Keluar
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <div class="dashboard-content">
+            <!-- Navigation Tabs -->
+            <div class="nav-tabs">
+                <button class="tab-btn active" onclick="showTeacherTab('dashboard')">Dashboard</button>
+                <button class="tab-btn" onclick="showTeacherTab('attendance')">Kehadiran</button>
+                <button class="tab-btn" onclick="showTeacherTab('tasmi')">Tasmi</button>
+                <button class="tab-btn" onclick="showTeacherTab('reports')">Laporan</button>
+            </div>
+
+            <!-- Teacher Dashboard Tab -->
+            <div id="teacher-dashboard-tab" class="tab-content active">
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-header">
+                            <span>Santri Saya</span>
+                            <i class="fas fa-users"></i>
+                        </div>
+                        <div class="stat-number" id="my-students-count">0</div>
+                        <p>Total santri yang dibimbing</p>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-header">
+                            <span>Hadir Hari Ini</span>
+                            <i class="fas fa-calendar"></i>
+                        </div>
+                        <div class="stat-number" id="today-attendance">0</div>
+                        <p>Santri hadir hari ini</p>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-header">
+                            <span>Total Kehadiran</span>
+                            <i class="fas fa-book-open"></i>
+                        </div>
+                        <div class="stat-number" id="total-attendance">0</div>
+                        <p>Total kehadiran santri</p>
+                    </div>
+                </div>
+
+                <div class="table-container">
+                    <h3>Daftar Santri</h3>
+                    <p>Santri yang Anda bimbing</p>
+                    <table id="my-students-table">
+                        <thead>
+                            <tr>
+                                <th>Nama Santri</th>
+                                <th>Total Kehadiran</th>
+                                <th>Capaian Terakhir</th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Attendance Tab -->
+            <div id="teacher-attendance-tab" class="tab-content">
+                <div class="section-header">
+                    <div>
+                        <h2>Kelola Kehadiran</h2>
+                        <p>Input, edit, dan hapus kehadiran santri</p>
+                    </div>
+                    <button class="primary-btn" onclick="openAddAttendanceDialog()">
+                        <i class="fas fa-plus"></i>
+                        Tambah Kehadiran
+                    </button>
+                </div>
+                <div class="table-container">
+                    <table id="attendance-table">
+                        <thead>
+                            <tr>
+                                <th>Tanggal</th>
+                                <th>Santri</th>
+                                <th>Status</th>
+                                <th>Juz</th>
+                                <th>Surat</th>
+                                <th>Ayat</th>
+                                <th>Catatan</th>
+                                <th>Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Tasmi Tab -->
+            <div id="teacher-tasmi-tab" class="tab-content">
+                <div class="section-header">
+                    <div>
+                        <h2>Kelola Tasmi</h2>
+                        <p>Input, edit, dan hapus data tasmi santri</p>
+                    </div>
+                    <button class="primary-btn" onclick="openAddTasmiDialog()">
+                        <i class="fas fa-plus"></i>
+                        Tambah Tasmi
+                    </button>
+                </div>
+                <div class="table-container">
+                    <table id="tasmi-table">
+                        <thead>
+                            <tr>
+                                <th>Tanggal</th>
+                                <th>Nama Santri</th>
+                                <th>Status Tasmi</th>
+                                <th>Juz</th>
+                                <th>Surat</th>
+                                <th>Ayat</th>
+                                <th>Catatan</th>
+                                <th>Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Reports Tab -->
+            <div id="teacher-reports-tab" class="tab-content">
+                <div class="section-header">
+                    <h2>Cetak Rapor Santri</h2>
+                    <p>Generate laporan kehadiran dan progress santri</p>
+                </div>
+                <div class="report-form-container">
+                    <form id="report-form">
+                        <div class="form-group">
+                            <label for="report-student">Pilih Santri</label>
+                            <select id="report-student" required>
+                                <option value="">Pilih Santri</option>
+                            </select>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="start-date">Tanggal Mulai</label>
+                                <input type="date" id="start-date" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="end-date">Tanggal Akhir</label>
+                                <input type="date" id="end-date" required>
+                            </div>
+                        </div>
+                        <div class="form-actions">
+                            <button type="button" class="primary-btn" onclick="generateReport('pdf')">
+                                <i class="fas fa-file-text"></i>
+                                Cetak PDF
+                            </button>
+                            <button type="button" class="secondary-btn" onclick="generateReport('excel')">
+                                <i class="fas fa-download"></i>
+                                Unduh Excel
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Parent Dashboard -->
+    <div id="parent-dashboard" class="dashboard hidden">
+        <header class="dashboard-header">
+            <div class="header-content">
+                <div class="header-left">
+                    <div class="logo">
+                        <i class="fas fa-user"></i>
+                    </div>
+                    <div class="header-info">
+                        <h1>Dashboard Wali Santri</h1>
+                        <p id="parent-welcome">Selamat datang</p>
+                    </div>
+                </div>
+                <div class="header-right">
+                    <button class="profile-btn" onclick="openProfileDialog()">
+                        <i class="fas fa-user"></i>
+                        Profil
+                    </button>
+                    <button class="logout-btn" onclick="handleLogout()">
+                        <i class="fas fa-sign-out-alt"></i>
+                        Keluar
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <div class="dashboard-content">
+            <!-- Navigation Tabs -->
+            <div class="nav-tabs">
+                <button class="tab-btn active" onclick="showParentTab('dashboard')">Dashboard</button>
+                <button class="tab-btn" onclick="showParentTab('attendance')">Kehadiran</button>
+                <button class="tab-btn" onclick="showParentTab('tasmi')">Tasmi</button>
+                <button class="tab-btn" onclick="showParentTab('progress')">Progress</button>
+            </div>
+
+            <!-- Parent Dashboard Tab -->
+            <div id="parent-dashboard-tab" class="tab-content active">
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-header">
+                            <span>Jumlah Anak</span>
+                            <i class="fas fa-user"></i>
+                        </div>
+                        <div class="stat-number" id="children-count">0</div>
+                        <p>Anak yang terdaftar</p>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-header">
+                            <span>Kehadiran Bulan Ini</span>
+                            <i class="fas fa-calendar"></i>
+                        </div>
+                        <div class="stat-number" id="monthly-attendance">0</div>
+                        <p>Total kehadiran bulan ini</p>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-header">
+                            <span>Tasmi Lulus</span>
+                            <i class="fas fa-award"></i>
+                        </div>
+                        <div class="stat-number" id="passed-tasmi">0</div>
+                        <p>Total tasmi yang lulus</p>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-header">
+                            <span>Progress Hafalan</span>
+                            <i class="fas fa-book-open"></i>
+                        </div>
+                        <div class="stat-number" id="progress-status">Aktif</div>
+                        <p>Status pembelajaran</p>
+                    </div>
+                </div>
+
+                <div class="table-container">
+                    <h3>Ringkasan Anak</h3>
+                    <p>Informasi kehadiran dan progress anak Anda</p>
+                    <table id="children-summary-table">
+                        <thead>
+                            <tr>
+                                <th>Nama Anak</th>
+                                <th>Kelas</th>
+                                <th>Asatidz Pembimbing</th>
+                                <th>Kehadiran</th>
+                                <th>Tasmi Lulus</th>
+                                <th>Progress Terakhir</th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Parent Attendance Tab -->
+            <div id="parent-attendance-tab" class="tab-content">
+                <div class="section-header">
+                    <h2>Riwayat Kehadiran</h2>
+                    <p>Lihat riwayat kehadiran anak Anda</p>
+                </div>
+                <div class="table-container">
+                    <table id="parent-attendance-table">
+                        <thead>
+                            <tr>
+                                <th>Tanggal</th>
+                                <th>Nama Anak</th>
+                                <th>Status</th>
+                                <th>Juz</th>
+                                <th>Surat</th>
+                                <th>Ayat</th>
+                                <th>Catatan</th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Parent Tasmi Tab -->
+            <div id="parent-tasmi-tab" class="tab-content">
+                <div class="section-header">
+                    <h2>Riwayat Tasmi</h2>
+                    <p>Lihat riwayat tasmi (ujian hafalan) anak Anda</p>
+                </div>
+                <div class="table-container">
+                    <table id="parent-tasmi-table">
+                        <thead>
+                            <tr>
+                                <th>Tanggal</th>
+                                <th>Nama Anak</th>
+                                <th>Status</th>
+                                <th>Juz</th>
+                                <th>Surat</th>
+                                <th>Ayat</th>
+                                <th>Catatan</th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Parent Progress Tab -->
+            <div id="parent-progress-tab" class="tab-content">
+                <div class="section-header">
+                    <h2>Progress Hafalan & Tasmi</h2>
+                    <p>Pantau perkembangan hafalan dan tasmi Al-Qur'an anak Anda</p>
+                </div>
+                <div id="progress-cards-container" class="progress-grid">
+                    <!-- Progress cards will be dynamically generated here -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modals -->
+    <div id="modal-overlay" class="modal-overlay hidden" onclick="closeModal()">
+        <div class="modal-content" onclick="event.stopPropagation()">
+            <div class="modal-header">
+                <h3 id="modal-title">Modal Title</h3>
+                <button class="close-btn" onclick="closeModal()">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body" id="modal-body">
+                <!-- Modal content will be dynamically inserted here -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Profile Dialog -->
+    <div id="profile-dialog" class="modal-overlay hidden" onclick="closeProfileDialog()">
+        <div class="modal-content" onclick="event.stopPropagation()">
+            <div class="modal-header">
+                <h3>Profil Pengguna</h3>
+                <button class="close-btn" onclick="closeProfileDialog()">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <form id="profile-form">
+                    <div class="form-group">
+                        <label for="profile-username">Username</label>
+                        <input type="text" id="profile-username" readonly>
+                    </div>
+                    <div class="form-group">
+                        <label for="profile-role">Role</label>
+                        <input type="text" id="profile-role" readonly>
+                    </div>
+                    <div class="form-group">
+                        <label for="current-password">Password Saat Ini</label>
+                        <input type="password" id="current-password" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="new-password">Password Baru</label>
+                        <input type="password" id="new-password" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="confirm-password">Konfirmasi Password Baru</label>
+                        <input type="password" id="confirm-password" required>
+                    </div>
+                    <div class="form-actions">
+                        <button type="submit" class="primary-btn">Ubah Password</button>
+                        <button type="button" class="secondary-btn" onclick="closeProfileDialog()">Batal</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script src="data.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
